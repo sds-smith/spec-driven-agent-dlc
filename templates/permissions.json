@@ -1,0 +1,9 @@
+{
+  "overrides": false,
+  "*": {
+    "deny": { "read": [], "write": [], "shell": [] }
+  },
+  "spec-test-writer": { "write": [], "shell": [] },
+  "spec-implementer": { "write": [], "shell": [] },
+  "spec-reviewer": { "write": [], "shell": [] }
+}

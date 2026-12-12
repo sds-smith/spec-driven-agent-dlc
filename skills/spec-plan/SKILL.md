@@ -1,0 +1,37 @@
+---
+name: spec-plan
+description: Turn a clarified spec into plan.md and tasks.md, in two passes, with any contracts the plan needs. Use after clarify; not for a spec that still has open questions.
+---
+
+# Plan and tasks
+
+Input:
+
+- the feature branch: the current git branch
+- when the caller supplies them: approvals or answers to questions asked earlier, and findings from an analysis that must be resolved
+
+Output, all under `specs/<branch>/`: `plan.md`, `tasks.md`, and `data-model.md` and `contracts/` only when the feature needs them. Do not create `research.md`, `quickstart.md` or `checklists/`, and do not change `spec.md`.
+
+## Steps
+
+1. Read the branch with `git branch --show-current`; it must match `^\d{3}-[a-z0-9-]+$`. Read `specs/<branch>/spec.md`. If any `[NEEDS CLARIFICATION]` marker remains, stop: the spec is not clarified.
+2. If `plan.md` or `tasks.md` already exist, you are revising: resolve the supplied findings and change only what they require.
+3. Run the `spec-archeology` skill for the affected areas. Read the root `AGENTS.md` and the scoped `AGENTS.md` for each affected area, including their `Plan requirements` sections.
+4. **Rules Check (gate).** Before writing the plan, complete the Rules Check table from `references/plan-template.md`: one row per invariant and per plan requirement, with status and evidence. A rule you cannot meet is a waiver; do not plan around it silently. Ask for approval of each waiver, with the reason, and record only approved ones.
+5. **Decisions.** Resolve technical choices by reading code and prior specs. Record each in plan.md's Decisions section: the choice, the alternatives rejected, and why. If a choice is unsettled and cannot be decided from the evidence, ask the user, offering options with a recommendation. Do not create a separate research file.
+6. **Pass 1, plan.md**, from `references/plan-template.md`. Fill every section; write `none` where a section does not apply:
+   - **Summary** and **Technical context**: only what differs from `AGENTS.md`.
+   - **Decisions**: each choice, the alternatives rejected, and why.
+   - **Affected files**: every file the work creates or changes, each with the requirements it serves. Tasks may touch only these files.
+   - **Data model**: inline, or in `data-model.md` only if large.
+   - **Contracts**: each interface added or changed, in `contracts/`. If a contract of an earlier spec changes, write the new contract here and name the one it replaces; do not edit earlier specs.
+   - **Requirement coverage**: one row per functional requirement, with where the plan addresses it and the test level that verifies it. No requirement may be missing.
+   - **Risks and open items.**
+     Then re-run the Rules Check against the finished design.
+7. **Pass 2, tasks.md**, from `references/tasks-template.md`, derived from the plan only:
+   - **Test targets**: one row per test needed (`TT-01`...), taken from the plan's Requirement coverage table: the requirement, the test level, and the behavior to verify. The tests stage reads this. Tests are not tasks.
+   - **Tasks**: numbered (`T001`...). Each names the files it changes (all listed in the plan's Affected files), the requirements it satisfies, the test targets it makes pass, and its dependencies. Mark tasks that can run in parallel. Order: interfaces and contracts, then core logic, then user-facing layers, then integration. Group by user scenario when the spec has several priorities, otherwise by layer.
+   - **Completion checks**: one row per success criterion in the spec, with how it is verified.
+8. Self-check: every requirement maps to a coverage row, a test target and a task; every task serves a requirement and cites a test target; every file a task touches is in Affected files; no task touches a file the plan does not name; no template placeholder remains; the Rules Check has no unapproved waiver. Keep plan.md short enough to read in one pass, and restate nothing from the spec.
+9. Report what was created and any approved waivers.
+10. Exit check: list `specs/<branch>/`. Both `plan.md` and `tasks.md` must exist, and `OUTPUT` must list both. A plan without tasks is not finished; do not report DONE after pass 1.

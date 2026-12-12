@@ -1,0 +1,80 @@
+---
+name: spec-orchestrate
+description: Run the spec lifecycle stages in order for a feature branch by starting each stage's agent and relaying questions and findings to the user.
+triggers: ["user"]
+---
+
+# Orchestrate
+
+Input: the feature branch and the confirmed intent brief. When invoked without a brief (resuming), read the branch with `git branch --show-current` and start at the first stage that is not complete; see Resuming.
+
+Delegate every stage to its agent. Do not do a stage's work yourself, and do not summarize or editorialize in a stage prompt.
+
+## Git is read-only for you
+
+Never run `git add`, `commit`, `push`, `stash`, `reset`, `checkout`, `tag`, `rebase` or `merge`, or anything else that changes the index, history or remote. Reading (`status`, `log`, `diff`, `show`, `branch`) is fine. The only git write in the lifecycle is the feature-start script run by discovery. The user stages, commits and pushes.
+
+## Stages
+
+| Stage     | Agent              | Prompt lines (and nothing else)                  |
+| :-------- | :----------------- | :----------------------------------------------- |
+| specify   | `spec-author`      | `Branch:`, `Intent brief:`                       |
+| clarify   | `spec-clarifier`   | `Branch:`, `Spec:`                               |
+| plan      | `spec-planner`     | `Branch:`, `Spec:`                               |
+| analyze   | `spec-analyzer`    | `Branch:`, `Spec:`                               |
+| tests     | `spec-test-writer` | `Branch:`, `Spec:`                               |
+| implement | `spec-implementer` | `Branch:`, `Spec:`                               |
+| review    | `spec-reviewer`    | `Branch:`, `Spec:`, `Base:`, `Tests checkpoint:` |
+
+`Spec:` is `specs/<branch>/spec.md`. `Base:` is `origin/main` unless the user names another branch. Run the stages in this order, pausing at the two gates below.
+
+## For each stage
+
+1. Start the agent named in the table as a subagent, by that exact name, with exactly the prompt lines above. If you cannot start that named agent, stop and say so: never substitute another agent or do the stage yourself.
+2. Read its final message: `STATUS`, `BRANCH`, `OUTPUT`, `QUESTIONS`, `SUMMARY`, `REPORT`. If `BRANCH` is not the feature branch, or the message is malformed, retry once, then treat it as `BLOCKED`.
+   - `NEEDS_INPUT`: show the questions verbatim, collect the user's answers, and send them to the same agent as `ANSWERS:` (numbered to match). Repeat, at most five rounds, then ask the user how to proceed.
+   - `BLOCKED`: show the reason, stop, and ask the user how to proceed.
+   - `DONE`: check that the stage's required files exist (table below), not only the paths listed in `OUTPUT`. If one is missing, tell the same agent "Missing: <file>. Complete your skill and report again." once; if it is still missing, ask the user. Then continue.
+3. Analyze and review end `DONE` with a `Result:` line in `REPORT`; act on that line, not on `STATUS`. On `FAIL`, show the Blockers and route each by its fix owner:
+   - analysis: `plan`, `tasks` or `contract` to `spec-planner`; `spec` to the user;
+   - review: `implementation` to `spec-implementer`; `tests` to `spec-test-writer`, then to `spec-implementer` to re-verify; `plan` or `spec` to the user.
+     Send the findings as `FINDINGS:`. Then start a fresh analyzer or reviewer (a new agent, not the old one). At most two loops, then ask the user. When the user changes the spec or plan, restart from the earliest stage that change affects.
+4. After a review that passes: show any Warnings and ask the user which, if any, to send to `spec-implementer` as `FINDINGS:` (then re-review). Do not loop on Warnings without the user's say.
+5. At the end, summarize what each stage produced, the review result and the state of the branch.
+
+| Stage     | Required files                                   |
+| :-------- | :----------------------------------------------- |
+| specify   | `spec.md`                                        |
+| clarify   | `spec.md` with no `[NEEDS CLARIFICATION]` marker |
+| plan      | `plan.md` and `tasks.md`                         |
+| tests     | at least one new or changed test file            |
+| implement | every task in `tasks.md` ticked                  |
+
+## Gates
+
+Stop at these two points and wait. Do not start the next stage until the user says to continue and the check passes.
+
+**Gate 1: documents.** After `spec-analyzer` returns `Result: PASS` (after any fix loops).
+
+- Tell the user that the spec, plan, tasks, contracts, data model and INDEX row are ready for review. List the paths and the analyzer's Warnings. Ask them to review and commit (suggest the message `spec: <branch>`).
+- On "continue": run `git status --porcelain -- specs/<branch> specs/INDEX.md`. If anything is listed, say what is uncommitted and wait again. If the user edited the documents, ask whether to run a fresh `spec-analyzer` first. Otherwise start `spec-test-writer`.
+
+**Gate 2: tests.** After `spec-test-writer` returns `DONE`.
+
+- Tell the user which test files were written and which fail and why (the `SUMMARY`). If the user wants test changes, send them to `spec-test-writer` as `ANSWERS:`. Ask them to review and commit with the message `tests: <branch>`.
+- On "continue": run `git status --porcelain` for the test locations; it must be empty. Find the commit with `git log --grep "^tests: <branch>" -1 --format=%H`; if none matches, ask the user for the hash of their commit. Keep it as `Tests checkpoint:`.
+- The user's "continue" here also confirms implementation, which is user-triggered. Then start `spec-implementer`.
+
+## Resuming
+
+Read the files in `specs/<branch>/` and `git status`, then start at the first stage that is not complete:
+
+- no `spec.md`: specify; a `[NEEDS CLARIFICATION]` marker left: clarify;
+- no `plan.md` or `tasks.md`: plan;
+- documents complete but uncommitted (`git status --porcelain -- specs/<branch> specs/INDEX.md` lists them): run analyze, then Gate 1;
+- documents committed: skip analyze (you only commit after it passed) and go to tests;
+- some `TT-nn` ID from `tasks.md` has no test (search for the ID): tests; all tests present but uncommitted: Gate 2;
+- all tests present and committed, tasks unchecked: implement;
+- all tasks checked: review.
+
+Find the tests checkpoint with `git log --grep "^tests: <branch>" -1 --format=%H`; if none exists, ask the user for the hash, and omit the `Tests checkpoint:` line only if they say there is none.

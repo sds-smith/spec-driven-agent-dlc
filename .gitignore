@@ -1,0 +1,19 @@
+# dist/ is committed on purpose: install copies it and CI checks it.
+
+# Secrets
+.env
+.env.*
+
+# Node (the kit has no dependencies; this covers accidental installs)
+node_modules/
+npm-debug.log*
+coverage/
+*.log
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

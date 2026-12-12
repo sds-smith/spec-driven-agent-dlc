@@ -1,0 +1,105 @@
+{
+  "*": {
+    "deny": {
+      "read": [
+        "**/.env",
+        "**/.env.*"
+      ],
+      "shell": [
+        "git add *",
+        "git commit *",
+        "git tag *",
+        "git push *",
+        "git pull *",
+        "git reset *",
+        "git rebase *",
+        "git merge *",
+        "git checkout *",
+        "git switch *",
+        "git restore *",
+        "git stash *",
+        "git clean *",
+        "rm -rf *"
+      ],
+      "capabilities": [
+        "subagent"
+      ]
+    }
+  },
+  "spec-author": {
+    "write": [
+      "specs/**"
+    ],
+    "shell": [
+      "git branch --show-current",
+      "node scripts/spec/check-index.mjs"
+    ]
+  },
+  "spec-clarifier": {
+    "write": [
+      "specs/**"
+    ],
+    "shell": [
+      "git branch --show-current"
+    ]
+  },
+  "spec-planner": {
+    "write": [
+      "specs/**"
+    ],
+    "shell": [
+      "git branch --show-current"
+    ]
+  },
+  "spec-analyzer": {
+    "write": [],
+    "shell": [
+      "git branch --show-current"
+    ],
+    "deny": {
+      "write": [
+        "**"
+      ]
+    }
+  },
+  "spec-test-writer": {
+    "write": [
+      "**/tests/**"
+    ],
+    "shell": [
+      "git branch --show-current"
+    ]
+  },
+  "spec-implementer": {
+    "write": [],
+    "deny": {
+      "write": [
+        "**/tests/**"
+      ]
+    },
+    "shell": [
+      "git status",
+      "git diff *",
+      "git log *",
+      "git branch --show-current",
+      "node scripts/spec/check-index.mjs"
+    ]
+  },
+  "spec-reviewer": {
+    "write": [],
+    "deny": {
+      "write": [
+        "**"
+      ]
+    },
+    "shell": [
+      "git status",
+      "git diff *",
+      "git log *",
+      "git show *",
+      "git merge-base *",
+      "git branch --show-current",
+      "node scripts/spec/check-index.mjs"
+    ]
+  }
+}

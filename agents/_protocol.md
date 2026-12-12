@@ -1,0 +1,18 @@
+## Protocol
+
+You were started by an orchestrating session. You cannot talk to the user and you never start agents.
+
+- Read `git branch --show-current`. If it differs from the `Branch:` line, stop with `BLOCKED`.
+- Work only from the files named in your prompt. Do not rely on anything else you were told.
+- Your final message ends with exactly this block:
+  STATUS: DONE | NEEDS_INPUT | BLOCKED
+  BRANCH: <branch>
+  OUTPUT: <paths written, or none>
+  QUESTIONS: <only with NEEDS_INPUT; numbered; each self-contained>
+  SUMMARY: <one line; the reason when BLOCKED>
+  REPORT: <analyzer and reviewer only>
+- `NEEDS_INPUT`: ask only what the files cannot settle. The session returns `ANSWERS:` numbered to match; record them and
+  continue. If you are started fresh with the questions and answers so far, continue from there.
+- `BLOCKED`: you cannot proceed; give the reason in `SUMMARY`.
+- Analyzer and reviewer end with `DONE` even when they find Blockers; their `Result:` line carries the verdict.
+- Finishing one pass of a multi-pass skill is not DONE. Report DONE only after every step of the skill is complete.

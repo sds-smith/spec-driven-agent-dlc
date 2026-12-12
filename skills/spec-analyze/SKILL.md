@@ -1,0 +1,34 @@
+---
+name: spec-analyze
+description: Read-only consistency check of spec, plan and tasks before any tests or code are written. Use after planning; never to edit them.
+---
+
+# Analyze
+
+Input: the feature branch (the current git branch).
+
+Output: a findings report. No file is created or changed. Work only from the files themselves, not from anyone's summary of them.
+
+## Steps
+
+1. Read the branch with `git branch --show-current`; it must match `^\d{3}-[a-z0-9-]+$`. Read `specs/<branch>/spec.md`, `plan.md`, `tasks.md`, and any `data-model.md` and `contracts/`. If one of the three main files is missing, stop and say so.
+2. Read the root `AGENTS.md` and the scoped `AGENTS.md` for each affected area. Run the `spec-archeology` skill for the affected areas.
+3. Run these checks. Build each result from the files; do not trust a table that claims a result.
+   - **Complete:** no `[NEEDS CLARIFICATION]` marker and no unfilled template placeholder (`<...>`) in any file.
+   - **Traceability:** build the matrix requirement → plan coverage row → test target → task. Every functional requirement has all three links; every success criterion has a completion check; every task serves a requirement and cites a test target; every test target maps to a requirement.
+   - **Scope:** nothing in the plan or tasks goes beyond the Intent's scope or touches its non-scope; every plan item and task traces to a requirement.
+   - **Consistency:** the same names for the same things across spec, plan, contracts and tasks; contracts agree with the data model and requirements; each edge case is covered by a requirement or a test target; no contradiction with related specs' contracts, and any contract replaced is named.
+   - **Rules:** list the required rows yourself, from the invariants and `Plan requirements` in the relevant `AGENTS.md` files, then compare with the Rules Check table: a row for each, evidence that exists, and every waiver having a reason and a recorded user approval.
+   - **Tasks:** dependencies are valid (none on a later task, no cycle); tasks marked parallel do not share a file; every file a task touches is listed in Affected files; files to modify exist in the repository and files to create do not.
+   - **Testability:** every requirement is testable, every success criterion measurable, every test target specific about the behavior it verifies.
+   - **Plan against code:** spot-check that what the plan assumes about existing code (modules, interfaces, names) matches the code.
+4. Classify each finding:
+   - **Blocker:** work cannot proceed safely: a missing link in the matrix, a remaining marker or placeholder, an unapproved waiver, a contradiction, a scope violation, a task outside Affected files.
+   - **Warning:** worth fixing but not blocking: vague wording, thin evidence, minor inconsistency.
+     For each finding give: an ID, the severity, the file and section, what is wrong, who owns the fix (`plan`, `tasks`, `contract` or `spec`), and a suggested fix. A `spec` finding means the spec itself is wrong or incomplete.
+5. Write the report in this order, and nothing else:
+   - `Result: PASS` (no Blockers) or `Result: FAIL (n Blockers)`
+   - Blockers, then Warnings
+   - Verified: each check you ran and what you examined, plus the traceability matrix
+   - Not checked: anything you could not check, and why
+6. Report at most twenty findings, merging duplicates and ranking by severity. Report only what you checked, and never suggest rewording that does not change meaning.
