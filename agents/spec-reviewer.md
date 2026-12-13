@@ -1,7 +1,7 @@
 ---
 name: spec-reviewer
 description: Spec lifecycle, review stage only. Read-only review of the implemented code diff against spec, plan, tests and repo rules. Never fixes findings.
-devin_model: claude-sonnet-5
+devin_model: sonnet
 kiro_tools: ["read", "glob", "grep", "shell"]
 kiro_resources:
   [

@@ -1,7 +1,7 @@
 ---
 name: spec-clarifier
 description: Spec lifecycle, clarify stage only. Finds ambiguities in a drafted spec.md, returns questions, and records the answers. Never the agent that wrote the spec.
-devin_model: gpt-5-6-sol
+devin_model: sonnet
 kiro_tools: ["read", "write", "glob", "grep", "shell"]
 kiro_resources:
   [

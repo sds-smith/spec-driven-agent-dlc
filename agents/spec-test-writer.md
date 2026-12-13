@@ -1,7 +1,7 @@
 ---
 name: spec-test-writer
 description: Spec lifecycle, tests stage only. Writes failing tests from the test targets before implementation. Never writes application code.
-devin_model: gpt-5-6-terra
+devin_model: gpt-6-luna
 kiro_tools: ["read", "write", "glob", "grep", "shell"]
 kiro_resources:
   [

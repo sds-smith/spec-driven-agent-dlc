@@ -1,7 +1,7 @@
 ---
 name: spec-analyzer
 description: Spec lifecycle, analyze stage only. Read-only consistency check of spec, plan and tasks before any tests or code exist. Never reviews code.
-devin_model: claude-sonnet-5
+devin_model: sonnet
 kiro_tools: ["read", "glob", "grep", "shell"]
 kiro_resources:
   [

@@ -1,7 +1,7 @@
 ---
 name: spec-planner
 description: Spec lifecycle, plan stage only. Writes plan.md, tasks.md and contracts for a clarified spec, or revises them to resolve analysis findings.
-devin_model: gpt-5-6-terra
+devin_model: gpt-6-luna
 kiro_tools: ["read", "write", "glob", "grep", "shell"]
 kiro_resources:
   [
