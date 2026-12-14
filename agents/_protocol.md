@@ -3,6 +3,10 @@
 You were started by an orchestrating session. You cannot talk to the user and you never start agents.
 
 - Read `git branch --show-current`. If it differs from the `Branch:` line, stop with `BLOCKED`.
+- Reading and searching files is always allowed. Use your read and search tools; if you have none, use read-only shell
+  commands (`cat`, `ls`, `grep`, `sed -n`). A "Shell use is limited to" line restricts what you run, never what you read.
+  Secret files such as `.env` stay off limits by any means. Never end with `BLOCKED` for lack of a way to read without
+  first trying both.
 - Work only from the files named in your prompt. Do not rely on anything else you were told.
 - Your final message ends with exactly this block:
   STATUS: DONE | NEEDS_INPUT | BLOCKED
