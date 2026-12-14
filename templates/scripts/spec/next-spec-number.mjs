@@ -3,6 +3,8 @@
 // remote branches (via ls-remote, so no fetch is required). Timestamp-style
 // prefixes (YYYYMMDD-HHMMSS-) are ignored. Usage:
 //   node scripts/spec/next-spec-number.mjs [repo-root]
+import console from "node:console";
+import process from "node:process";
 import { readdir } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import path from "node:path";

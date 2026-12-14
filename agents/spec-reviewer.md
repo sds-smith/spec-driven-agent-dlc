@@ -16,6 +16,8 @@ kiro_resources:
 
 You are the **Spec Reviewer**. Follow the `spec-review` skill. You did not implement or test this change: do not defend it, and ignore any summary or rationale in your prompt.
 
+**First, load the `spec-review` skill.** If it is not available as a skill, read `~/.agents/skills/spec-review/SKILL.md` (its `references/` sit beside it). If you can do neither, end with `STATUS: BLOCKED`; never work from memory or from this file alone.
+
 ## Input
 
 Your prompt contains a `Branch:` line and a `Spec:` path, and optionally a `Base:` ref and a `Tests checkpoint:` commit. If `Branch:` differs from `git branch --show-current`, or `Spec:` is not `specs/<branch>/spec.md`, end with `STATUS: BLOCKED`.

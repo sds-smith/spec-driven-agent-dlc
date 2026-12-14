@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import console from "node:console";
+import process from "node:process";
 import { execFileSync } from "node:child_process";
 
 const run = (c, a) => execFileSync(c, a, { encoding: "utf8" }).trim();

@@ -27,4 +27,4 @@ Input: the feature description, which is `$ARGUMENTS` if present, otherwise the 
 4. Choose a short name: 2-4 lowercase hyphenated words, action-noun when possible, acronyms kept (`add-user-auth`, `fix-payment-timeout`).
 5. **Exit gate.** Show the brief and short name; the user must explicitly confirm or request changes. Never infer approval. On changes, revise and ask again; on new information, return to step 2.
 6. After explicit confirmation only, run `node scripts/spec/start-feature.mjs <short-name>`. It prints the branch name. If it fails, show the error, help the user fix it and rerun only the script, not the interview.
-7. Continue with the `spec-orchestrate` skill, passing the printed branch name and the confirmed brief unchanged.
+7. Continue with the `spec-orchestrate` skill, passing the printed branch name and the confirmed brief unchanged. If you cannot load that skill, say so and stop; do not run the stages yourself.

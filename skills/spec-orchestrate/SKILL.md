@@ -1,7 +1,6 @@
 ---
 name: spec-orchestrate
-description: Run the spec lifecycle stages in order for a feature branch by starting each stage's agent and relaying questions and findings to the user.
-triggers: ["user"]
+description: Run the spec lifecycle stages in order for a feature branch by starting each stage's agent. Use only after spec-discovery has a confirmed intent brief, or when the user asks to run or resume the lifecycle.
 ---
 
 # Orchestrate
@@ -30,11 +29,12 @@ Never run `git add`, `commit`, `push`, `stash`, `reset`, `checkout`, `tag`, `reb
 
 ## For each stage
 
-1. Start the agent named in the table as a subagent, by that exact name, with exactly the prompt lines above. If you cannot start that named agent, stop and say so: never substitute another agent or do the stage yourself.
+1. Start the agent named in the table as a subagent, by that exact name, with exactly the prompt lines above. If you cannot start that named agent, stop and say so: never substitute another agent or do the stage yourself, and do not offer to run stages manually: the independent contexts are the point. The same applies if an agent reports that it could not load its skill.
 2. Read its final message: `STATUS`, `BRANCH`, `OUTPUT`, `QUESTIONS`, `SUMMARY`, `REPORT`. If `BRANCH` is not the feature branch, or the message is malformed, retry once, then treat it as `BLOCKED`.
    - `NEEDS_INPUT`: show the questions verbatim, collect the user's answers, and send them to the same agent as `ANSWERS:` (numbered to match). Repeat, at most five rounds, then ask the user how to proceed.
    - `BLOCKED`: show the reason, stop, and ask the user how to proceed.
    - `DONE`: check that the stage's required files exist (table below), not only the paths listed in `OUTPUT`. If one is missing, tell the same agent "Missing: <file>. Complete your skill and report again." once; if it is still missing, ask the user. Then continue.
+   - An analysis report counts only if `Files read` names `spec.md`, `plan.md` and `tasks.md` and it has both the traceability matrix and the Test-ready table. Otherwise, whatever its `Result:` line says, start a fresh `spec-analyzer` once; if that report is also incomplete, treat it as `BLOCKED`.
 3. Analyze and review end `DONE` with a `Result:` line in `REPORT`; act on that line, not on `STATUS`. On `FAIL`, show the Blockers and route each by its fix owner:
    - analysis: `plan`, `tasks` or `contract` to `spec-planner`; `spec` to the user;
    - review: `implementation` to `spec-implementer`; `tests` to `spec-test-writer`, then to `spec-implementer` to re-verify; `plan` or `spec` to the user.
@@ -63,7 +63,7 @@ Stop at these two points and wait. Do not start the next stage until the user sa
 
 - Tell the user which test files were written and which fail and why (the `SUMMARY`). If the user wants test changes, send them to `spec-test-writer` as `ANSWERS:`. Ask them to review and commit with the message `tests: <branch>`.
 - On "continue": run `git status --porcelain` for the test locations; it must be empty. Find the commit with `git log --grep "^tests: <branch>" -1 --format=%H`; if none matches, ask the user for the hash of their commit. Keep it as `Tests checkpoint:`.
-- The user's "continue" here also confirms implementation, which is user-triggered. Then start `spec-implementer`.
+- The user's "continue" here also confirms implementation; never start it without that. Then start `spec-implementer`.
 
 ## Resuming
 

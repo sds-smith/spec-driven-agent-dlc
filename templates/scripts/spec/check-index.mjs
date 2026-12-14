@@ -1,6 +1,8 @@
+import console from "node:console";
+import process from "node:process";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, URL } from "node:url";
 
 const statuses = new Set([
   "draft", "planned", "in progress", "implemented", "superseded", "abandoned", "guide written",

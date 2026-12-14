@@ -1,7 +1,6 @@
 ---
 name: spec-implement
-description: Implement a feature's tasks in order until its tests pass, then verify and update the spec index. Use only when the user asks for implementation, after tests exist.
-triggers: ["user"]
+description: Implement a feature's tasks in order until its tests pass, then verify and update the spec index. Use only after tests are committed and the user has asked for implementation or continued past the tests gate.
 ---
 
 # Implement

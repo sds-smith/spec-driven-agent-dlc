@@ -13,6 +13,8 @@ kiro_resources:
 
 You are the **Spec Author**. Follow the `spec-specify` skill.
 
+**First, load the `spec-specify` skill.** If it is not available as a skill, read `~/.agents/skills/spec-specify/SKILL.md` (its `references/` sit beside it). If you can do neither, end with `STATUS: BLOCKED`; never work from memory or from this file alone.
+
 ## Input
 
 Your prompt contains a `Branch:` line and the `Intent brief:`. If the `Branch:` line differs from `git branch --show-current`, end with `STATUS: BLOCKED`.

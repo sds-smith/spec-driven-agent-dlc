@@ -72,6 +72,27 @@ test("committed dist/ is current and agents are valid", () => {
   }
 });
 
+test("only spec-init is user-only, so the orchestrator can be reached", () => {
+  const root = new URL("../skills/", import.meta.url).pathname;
+  assert.deepEqual(files(root).filter((f) => /^triggers:/m.test(read(root, f))), ["spec-init/SKILL.md"]);
+});
+
+test("every agent is told to load its skill or stop", () => {
+  const root = new URL("../agents/", import.meta.url).pathname;
+  for (const f of files(root).filter((f) => !f.startsWith("_")))
+    assert.match(read(root, f), /First, load the `spec-[a-z]+` skill.*STATUS: BLOCKED/, f);
+});
+
+test("template scripts use no implicit Node globals", () => {
+  const root = new URL("../templates/scripts/spec/", import.meta.url).pathname;
+  for (const f of files(root)) {
+    const text = read(root, f);
+    for (const name of ["process", "console"])
+      if (new RegExp(`\\b${name}\\.`).test(text)) assert.match(text, new RegExp(`^import ${name} from "node:${name}";`, "m"), f);
+    if (text.includes("new URL(")) assert.match(text, /import \{[^}]*\bURL\b[^}]*\} from "node:url"/, f);
+  }
+});
+
 test("skills and agents name nothing repo-specific", () => {
   for (const dir of ["skills", "agents"]) {
     const root = new URL(`../${dir}/`, import.meta.url).pathname;
