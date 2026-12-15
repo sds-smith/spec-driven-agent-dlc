@@ -83,7 +83,7 @@ A repo mirrors only its **own** skills into `.kiro/skills`. A copy of a kit skil
 
 ## Permissions
 
-Global agents deny git writes, secret reads and starting subagents; the analyzer and reviewer deny all writes; the implementer denies `**/tests/**`. Spec agents pre-approve `specs/**` and the test writer `**/tests/**`. Everything else falls to the tool's own approval prompts. **Do not treat an allow list as a sandbox** unless you have verified `--deny-unlisted` in your tool: if deny beats allow there, it blocks everything.
+Global agents deny git writes, secret reads and starting subagents; the analyzer and reviewer deny all writes; the implementer denies test files (`tests/`, `test/`, `__tests__/`, `*.test.*`, `*.spec.*`). Spec agents pre-approve `specs/**` and the test writer those test paths. Everything else falls to the tool's own approval prompts. **Do not treat an allow list as a sandbox** unless you have verified `--deny-unlisted` in your tool: if deny beats allow there, it blocks everything.
 
 ### Project overrides (opt-in)
 

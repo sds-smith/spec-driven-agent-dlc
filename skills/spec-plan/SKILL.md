@@ -23,12 +23,17 @@ Output, all under `specs/<branch>/`: `plan.md`, `tasks.md`, and `data-model.md` 
    - **Summary** and **Technical context**: only what differs from `AGENTS.md`.
    - **Decisions**: each choice, the alternatives rejected, and why.
    - **Affected files**: every file the work creates or changes, each with the requirements it serves. Tasks may touch only these files.
+   - **Interfaces**: every module under test gets its public names written down in `contracts/` or plan.md: function or component names, arguments or props, return values and errors. A test writer may not have to invent one.
+   - **Dependencies**: for each new one, record name, version, last publish date, known advisories and how you checked (the package manager's info and audit commands). Say "unverified" rather than guess. Every new dependency is a question for the user, and installing it is a human step.
+   - **Ownership**: the tests stage owns test and test support files (loaders, helpers, fixtures, runner setup); a human owns installs and other environment changes; only the rest is implementation.
+   - **Counts and states**: never hard-code test counts ("no existing test regresses" instead). "New" and "modify" describe the repository before this feature started.
    - **Data model**: inline, or in `data-model.md` only if large.
    - **Contracts**: each interface added or changed, in `contracts/`. If a contract of an earlier spec changes, write the new contract here and name the one it replaces; do not edit earlier specs.
    - **Requirement coverage**: one row per functional requirement, with where the plan addresses it and the test level that verifies it. No requirement may be missing.
    - **Risks and open items.**
      Then re-run the Rules Check against the finished design.
 7. **Pass 2, tasks.md**, from `references/tasks-template.md`, derived from the plan only:
+   - **Human steps** and **Tests prerequisites**: installs go in the first; loader, helper and fixture work in the second. Neither is a `T` task.
    - **Test targets**: one row per test needed (`TT-01`...), taken from the plan's Requirement coverage table: the requirement, the test level, and the behavior to verify. The tests stage reads this. Tests are not tasks.
    - **Tasks**: numbered (`T001`...). Each names the files it changes (all listed in the plan's Affected files), the requirements it satisfies, the test targets it makes pass, and its dependencies. Mark tasks that can run in parallel. Order: interfaces and contracts, then core logic, then user-facing layers, then integration. Group by user scenario when the spec has several priorities, otherwise by layer.
    - **Completion checks**: one row per success criterion in the spec, with how it is verified.

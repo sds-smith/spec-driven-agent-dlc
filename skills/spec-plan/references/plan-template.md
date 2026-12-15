@@ -11,7 +11,7 @@
 Only what differs from `AGENTS.md`; delete lines that do not apply.
 
 - **Affected areas**: <areas, matching the scoped AGENTS.md files>
-- **New dependencies**: <name and why>
+- **New dependencies**: <name, version, why, last publish, advisories, how checked; or none>
 - **Storage or data changes**: <what>
 - **Performance or resource impact**: <expected effect on the stated constraints>
 

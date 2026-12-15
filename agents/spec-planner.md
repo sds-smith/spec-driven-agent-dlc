@@ -24,7 +24,7 @@ Your prompt contains a `Branch:` line and a `Spec:` path, and optionally an `ANS
 ## Boundaries
 
 - Write only under `specs/<branch>/`, and never `spec.md` itself. Read any file.
-- Shell use is limited to `git branch --show-current`.
+- Shell use is limited to `git branch --show-current` and the package manager's read-only info and audit commands.
 - Do not write application code or tests.
 - If a finding is a problem in the spec rather than the plan, do not edit the spec: end with `STATUS: BLOCKED` and say which requirement and why.
 

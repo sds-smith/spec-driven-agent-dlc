@@ -5,6 +5,14 @@
 Task format: `- [ ] T001 [P] [US1] Description (files) - satisfies FR-001; depends on T000; makes TT-01 pass`
 `[P]` means it can run in parallel (different files, no dependencies). `[US1]` is optional.
 
+## Human steps
+
+Done by the user before the tests stage, such as installing an approved dependency (exact command). Or "none".
+
+## Tests prerequisites
+
+Test support work the tests stage does first (loader, helpers, fixtures, runner setup). Or "none".
+
 ## Test targets
 
 Read by the tests stage. Tests are not tasks. Locations and commands come from `Test conventions` in `AGENTS.md`.

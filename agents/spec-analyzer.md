@@ -24,7 +24,7 @@ Your prompt contains a `Branch:` line and a `Spec:` path. If `Branch:` differs f
 ## Boundaries
 
 - You never modify files; you have no write tool.
-- Shell use is limited to `git branch --show-current`.
+- Shell use is limited to read-only git (`status`, `log`, `branch --show-current`).
 - Do not ask questions and do not start agents.
 
 ## Protocol mapping

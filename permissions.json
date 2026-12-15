@@ -54,7 +54,9 @@
   "spec-analyzer": {
     "write": [],
     "shell": [
-      "git branch --show-current"
+      "git branch --show-current",
+      "git status",
+      "git log *"
     ],
     "deny": {
       "write": [
@@ -64,17 +66,28 @@
   },
   "spec-test-writer": {
     "write": [
-      "**/tests/**"
+      "**/tests/**",
+      "**/test/**",
+      "**/__tests__/**",
+      "**/*.test.*",
+      "**/*.spec.*"
     ],
     "shell": [
-      "git branch --show-current"
+      "git branch --show-current",
+      "git status",
+      "git diff *",
+      "git log *"
     ]
   },
   "spec-implementer": {
     "write": [],
     "deny": {
       "write": [
-        "**/tests/**"
+        "**/tests/**",
+        "**/test/**",
+        "**/__tests__/**",
+        "**/*.test.*",
+        "**/*.spec.*"
       ]
     },
     "shell": [

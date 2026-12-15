@@ -29,18 +29,20 @@ Never run `git add`, `commit`, `push`, `stash`, `reset`, `checkout`, `tag`, `reb
 
 ## For each stage
 
+Every agent run is a **new foreground subagent**. Never resume one or run it in the background: background runs cannot ask for tool approval, and subagent IDs do not survive. Carry earlier rounds in the prompt (`FINDINGS:`, or the questions with their `ANSWERS:`).
+
 1. Start the agent named in the table as a subagent, by that exact name, with exactly the prompt lines above. If you cannot start that named agent, stop and say so: never substitute another agent or do the stage yourself, and do not offer to run stages manually: the independent contexts are the point. The same applies if an agent reports that it could not load its skill.
 2. Read its final message: `STATUS`, `BRANCH`, `OUTPUT`, `QUESTIONS`, `SUMMARY`, `REPORT`. If `BRANCH` is not the feature branch, or the message is malformed, retry once, then treat it as `BLOCKED`.
-   - `NEEDS_INPUT`: show the questions verbatim, collect the user's answers, and send them to the same agent as `ANSWERS:` (numbered to match). Repeat, at most five rounds, then ask the user how to proceed.
-   - `BLOCKED`: show the reason, stop, and ask the user how to proceed.
-   - `DONE`: check that the stage's required files exist (table below), not only the paths listed in `OUTPUT`. If one is missing, tell the same agent "Missing: <file>. Complete your skill and report again." once; if it is still missing, ask the user. Then continue.
+   - `NEEDS_INPUT`: show the questions verbatim, collect the user's answers, and send the questions with their answers to a new agent as `ANSWERS:` (numbered to match). Repeat, at most five rounds, then ask the user how to proceed.
+   - `BLOCKED`: if a tool or command was refused or unavailable, start one new agent with the same prompt first. Otherwise, or if it blocks again, show the reason verbatim, stop, and ask the user how to proceed.
+   - `DONE`: check that the stage's required files exist (table below), not only the paths listed in `OUTPUT`. If one is missing, start a new agent once with the added line "Missing: <file>. Complete your skill."; if it is still missing, ask the user. Then continue.
    - An analysis report counts only if `Files read` names `spec.md`, `plan.md` and `tasks.md` and it has both the traceability matrix and the Test-ready table. Otherwise, whatever its `Result:` line says, start a fresh `spec-analyzer` once; if that report is also incomplete, treat it as `BLOCKED`.
 3. Analyze and review end `DONE` with a `Result:` line in `REPORT`; act on that line, not on `STATUS`. On `FAIL`, show the Blockers and route each by its fix owner:
    - analysis: `plan`, `tasks` or `contract` to `spec-planner`; `spec` to the user;
    - review: `implementation` to `spec-implementer`; `tests` to `spec-test-writer`, then to `spec-implementer` to re-verify; `plan` or `spec` to the user.
      Send the findings as `FINDINGS:`. Then start a fresh analyzer or reviewer (a new agent, not the old one). At most two loops, then ask the user. When the user changes the spec or plan, restart from the earliest stage that change affects.
 4. After a review that passes: show any Warnings and ask the user which, if any, to send to `spec-implementer` as `FINDINGS:` (then re-review). Do not loop on Warnings without the user's say.
-5. At the end, summarize what each stage produced, the review result and the state of the branch.
+5. At the end, summarize what each stage produced, the review result and the state of the branch. List every open risk from the plan and every "Not checked" item from the analyzer and reviewer, and ask the user whether each needs a follow-up.
 
 | Stage     | Required files                                   |
 | :-------- | :----------------------------------------------- |
@@ -56,14 +58,16 @@ Stop at these two points and wait. Do not start the next stage until the user sa
 
 **Gate 1: documents.** After `spec-analyzer` returns `Result: PASS` (after any fix loops).
 
-- Tell the user that the spec, plan, tasks, contracts, data model and INDEX row are ready for review. List the paths and the analyzer's Warnings. Ask them to review and commit (suggest the message `spec: <branch>`).
-- On "continue": run `git status --porcelain -- specs/<branch> specs/INDEX.md`. If anything is listed, say what is uncommitted and wait again. If the user edited the documents, ask whether to run a fresh `spec-analyzer` first. Otherwise start `spec-test-writer`.
+- Tell the user that the spec, plan, tasks, contracts, data model and INDEX row are ready for review. List any Human steps from `tasks.md` (such as installs); they must be done before tests. List the paths and the analyzer's Warnings. Ask them to review and commit (suggest the message `spec: <branch>`).
+- On "continue": run `git status --porcelain -- specs/<branch> specs/INDEX.md`. If anything is listed, say what is uncommitted and wait again. If the user edited the documents, ask whether to run a fresh `spec-analyzer` first. Confirm the Human steps are done (for a dependency, that the manifest and lockfile list it). Otherwise start `spec-test-writer`.
 
 **Gate 2: tests.** After `spec-test-writer` returns `DONE`.
 
-- Tell the user which test files were written and which fail and why (the `SUMMARY`). If the user wants test changes, send them to `spec-test-writer` as `ANSWERS:`. Ask them to review and commit with the message `tests: <branch>`.
+- Tell the user which test files were written and which fail and why (the `SUMMARY`). If the user wants test changes, send them to a new `spec-test-writer` as `FINDINGS:`. Ask them to review and commit with the message `tests: <branch>`.
 - On "continue": run `git status --porcelain` for the test locations; it must be empty. Find the commit with `git log --grep "^tests: <branch>" -1 --format=%H`; if none matches, ask the user for the hash of their commit. Keep it as `Tests checkpoint:`.
 - The user's "continue" here also confirms implementation; never start it without that. Then start `spec-implementer`.
+
+**Amending tests after Gate 2.** When a test is wrong, start a new `spec-test-writer` with `FINDINGS:` (never have the implementer or yourself edit it). Ask the user to review and commit as `tests: <branch> (amendment)`, take that commit as the new `Tests checkpoint:`, then continue with implement or review. Files a blocked tests run left behind can stay: the next test writer treats this feature's own failures as expected.
 
 ## Resuming
 

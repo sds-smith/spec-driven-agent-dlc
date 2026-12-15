@@ -16,7 +16,7 @@ TODO: rules every plan must check, or "none".
 
 ## Test conventions
 
-TODO: test locations, naming, fixtures, what to mock, and the commands that run tests.
+TODO: test locations, naming, fixtures, what to mock, the commands that run all tests and a single test file, and how to check that a module loads under the runner.
 
 ## Verification
 
