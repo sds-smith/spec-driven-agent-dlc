@@ -93,6 +93,15 @@ test("template scripts use no implicit Node globals", () => {
   }
 });
 
+test("the guards from past runs stay in the skills", () => {
+  const root = new URL("../", import.meta.url).pathname;
+  const has = (f, re) => assert.match(read(root, f), re, f);
+  for (const f of ["skills/spec-clarify/SKILL.md", "skills/spec-analyze/SKILL.md"]) has(f, /Satisfiable/);
+  has("skills/spec-specify/SKILL.md", /exempt `specs\/`/);
+  has("skills/spec-tests/SKILL.md", /max-old-space-size/);
+  has("agents/_protocol.md", /memory cap and timeout/);
+});
+
 test("skills and agents name nothing repo-specific", () => {
   for (const dir of ["skills", "agents"]) {
     const root = new URL(`../${dir}/`, import.meta.url).pathname;

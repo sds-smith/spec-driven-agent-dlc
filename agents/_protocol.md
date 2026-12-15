@@ -20,6 +20,7 @@ You were started by an orchestrating session. You cannot talk to the user and yo
 - `BLOCKED`: you cannot proceed; give the reason in `SUMMARY`. If a tool or command was refused or missing, quote it and
   the message exactly ("`npm run lint`: denied, session is in the background"), never just "a restriction". List any files
   you left modified in `OUTPUT`.
+- Run test, lint and build commands with the memory cap and timeout that `Test conventions` and `Verification` give, never uncapped. A run that exhausts memory or time is a failure to report or fix, not a reason to repeat it.
 - Keep `REPORT` compact (short table cells, no quoted file contents) so it is not truncated.
 - Analyzer and reviewer end with `DONE` even when they find Blockers; their `Result:` line carries the verdict.
 - Finishing one pass of a multi-pass skill is not DONE. Report DONE only after every step of the skill is complete.

@@ -16,7 +16,7 @@ TODO: rules every plan must check, or "none".
 
 ## Test conventions
 
-TODO: test locations, naming, fixtures, what to mock, the commands that run all tests and a single test file, and how to check that a module loads under the runner.
+TODO: test locations, naming, fixtures, what to mock, the commands that run all tests and a single test file, each with a memory cap and timeout (for Node, `NODE_OPTIONS=--max-old-space-size=1536`), and how to check that a module loads under the runner.
 
 ## Verification
 

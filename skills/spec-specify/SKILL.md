@@ -30,7 +30,8 @@ Output:
    - Key entities: include only if data is involved; otherwise delete the section.
    - Minor unspecified details get a reasonable default, recorded under Assumptions.
    - Delete any template section that does not apply instead of leaving a placeholder.
+   - A requirement about absence, removal or exclusivity ("no references to X", "only in Y", "never", "all") must say where it is checked (named paths or file kinds) and exempt `specs/`: spec documents, including this feature's own, record history and necessarily mention the thing. If you cannot state that scope from the brief, make it a clarification marker.
 6. Mark every item in the brief's `Unknowns`, and every other choice that changes scope or user experience or has several reasonable interpretations, as `[NEEDS CLARIFICATION: specific question]`. Never resolve these by guessing. Order them by impact: scope, security and privacy, user experience, technical detail.
-7. Self-check before finishing: every brief heading is reflected; no template placeholder remains; every requirement is testable; every success criterion is free of implementation detail.
+7. Self-check before finishing, including a **Satisfiable** pass (could each requirement and success criterion be met, and checked, without contradicting another requirement, a rule in `AGENTS.md`, or this spec's own text?): every brief heading is reflected; no template placeholder remains; every requirement is testable; every success criterion is free of implementation detail.
 8. Add the INDEX row in the existing row format: title from the brief's `Feature`, status `Draft`, decision the brief's goal in one sentence, key paths `` `specs/<branch>/spec.md` `` (backticked; the checker rejects `-`), supersedes `-`. Run `node scripts/spec/check-index.mjs` and fix the row if it fails.
 9. Report the spec path and the number of clarification markers left.
