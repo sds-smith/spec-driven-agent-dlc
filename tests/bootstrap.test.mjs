@@ -27,7 +27,7 @@ test("dry run writes nothing", (t) => {
 test("scaffolds a repo that passes its own checks, and is idempotent", (t) => {
   const { repo, commit, run } = setup(t);
   assert.equal(run("--apply").status, 0);
-  for (const f of ["scripts/spec/check-index.mjs", "specs/INDEX.md", ".agents/kit-version", "AGENTS.md", ".gitignore"])
+  for (const f of ["scripts/spec/check-index.mjs", "specs/INDEX.md", ".agents/kit-version", "AGENTS.md"])
     assert.ok(fs.existsSync(path.join(repo, f)), f);
   const check = node(path.join(repo, "scripts/spec/check-index.mjs"), []);
   assert.equal(check.status, 0, check.stderr);
@@ -41,7 +41,6 @@ test("keeps existing content and stubs only sections no AGENTS.md has", (t) => {
   const { repo, commit, run } = setup(t);
   write(path.join(repo, "AGENTS.md"), "# Mine\n\n## Commands\n\nmake\n");
   write(path.join(repo, "api/AGENTS.md"), "## Verification\n\nmake check\n");
-  write(path.join(repo, ".gitignore"), "dist/");
   write(path.join(repo, "scripts/spec/start-feature.mjs"), "custom\n");
   commit();
   const out = run("--apply").stdout;
@@ -52,7 +51,6 @@ test("keeps existing content and stubs only sections no AGENTS.md has", (t) => {
   assert.equal(md.match(/^## Commands/gm).length, 1);
   assert.doesNotMatch(md, /^## Verification/m);
   assert.match(md, /^## Review checks/m);
-  assert.equal(read(repo, ".gitignore"), "dist/\n\n.kiro/specs/\n");
 });
 
 test("refuses a dirty tree, a non-repository and a subdirectory", (t) => {

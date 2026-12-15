@@ -48,10 +48,6 @@ for (const file of walk(scripts)) {
 }
 create("specs/INDEX.md", template("specs/INDEX.md"));
 
-const ignored = new Set(readIf(at(".gitignore")).split(/\r?\n/).map((l) => l.trim()));
-const missing = template("gitignore").split("\n").filter((l) => l && !ignored.has(l));
-if (missing.length) append(".gitignore", missing.join("\n") + "\n");
-
 // A section present in any AGENTS.md, root or scoped, is not stubbed again.
 function agentsFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

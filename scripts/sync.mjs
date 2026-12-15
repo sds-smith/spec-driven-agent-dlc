@@ -6,7 +6,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import {
   KIT_ROOT, BANNER_MARK, agentNames, renderAgent, readJson, walk, posix,
-  version, kiroAgentPath, devinAgentPath,
+  version, devinAgentPath,
 } from "./lib.mjs";
 
 const { values: args } = parseArgs({
@@ -28,9 +28,7 @@ if (!args.project) {
   base = path.join(KIT_ROOT, "dist");
   if (denyUnlisted) fail("dist/ is always built without --deny-unlisted; use install --deny-unlisted.");
   for (const name of agentNames()) {
-    const out = renderAgent(name, { overlays: [generic] });
-    expected.set(`kiro/${kiroAgentPath(name)}`, out.kiro);
-    expected.set(`devin/${devinAgentPath(name)}`, out.devin);
+    expected.set(`devin/${devinAgentPath(name)}`, renderAgent(name, { overlays: [generic] }));
   }
   owned = () => walk(base).map((f) => posix(path.relative(base, f)));
 } else {
@@ -42,17 +40,14 @@ if (!args.project) {
     const unknown = Object.keys(overlay).filter((k) => !["overrides", "*", ...agentNames()].includes(k));
     if (unknown.length) fail(`.agents/permissions.json: unknown agent(s): ${unknown.join(", ")}`);
     for (const name of agentNames().filter((n) => star || n in overlay)) {
-      const out = renderAgent(name, { overlays: [generic, overlay], denyUnlisted });
-      expected.set(`.kiro/${kiroAgentPath(name)}`, out.kiro);
-      expected.set(`.devin/${devinAgentPath(name)}`, out.devin);
+      expected.set(`.devin/${devinAgentPath(name)}`, renderAgent(name, { overlays: [generic, overlay], denyUnlisted }));
     }
     const pin = path.join(base, ".agents/kit-version");
     const pinned = fs.existsSync(pin) ? fs.readFileSync(pin, "utf8").trim() : null;
     if (pinned !== version()) warnings.push(`.agents/kit-version is ${pinned ?? "missing"}; this kit is ${version()}.`);
   }
   // Only files carrying the kit banner are ours to remove.
-  owned = () => [".kiro/agents", ".devin/agents"]
-    .flatMap((d) => walk(path.join(base, d)))
+  owned = () => walk(path.join(base, ".devin/agents"))
     .filter((f) => fs.readFileSync(f, "utf8").includes(BANNER_MARK))
     .map((f) => posix(path.relative(base, f)));
 }

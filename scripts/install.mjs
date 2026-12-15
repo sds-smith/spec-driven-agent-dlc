@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Installs the kit into global locations. Dry run unless --apply.
-//   install.mjs [--mode copy|symlink] [--deny-unlisted] [--disable-kiro-import] [--force] [--apply]
+//   install.mjs [--mode copy|symlink] [--deny-unlisted] [--force] [--apply]
 //   install.mjs --check
 //   install.mjs --uninstall [--force] [--apply]
 // --home <dir> and --platform <name> redirect the targets (tests).
@@ -8,13 +8,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { KIT_ROOT, agentNames, renderAgent, readJson, walk, sha, version, devinAgentPath, kiroAgentPath } from "./lib.mjs";
+import { KIT_ROOT, agentNames, renderAgent, readJson, walk, sha, version, devinAgentPath } from "./lib.mjs";
 
 const { values: args } = parseArgs({
   options: {
     apply: { type: "boolean" }, check: { type: "boolean" }, uninstall: { type: "boolean" },
     mode: { type: "string" }, force: { type: "boolean" }, "deny-unlisted": { type: "boolean" },
-    "disable-kiro-import": { type: "boolean" }, home: { type: "string" }, platform: { type: "string" },
+    home: { type: "string" }, platform: { type: "string" },
   },
 });
 const die = (m) => { console.error(m); process.exit(1); };
@@ -22,13 +22,11 @@ const die = (m) => { console.error(m); process.exit(1); };
 const platform = args.platform ?? process.platform;
 const home = path.resolve(args.home ?? os.homedir());
 const agentsHome = path.join(home, ".agents");
-const kiroHome = path.join(home, ".kiro");
 const devinHome = platform === "win32"
   ? path.join((!args.home && process.env.APPDATA) || path.join(home, "AppData", "Roaming"), "devin")
   : path.join(home, ".config", "devin");
 const kitHome = path.join(agentsHome, "kit");
 const manifestFile = path.join(kitHome, "manifest.json");
-const devinConfig = path.join(devinHome, "config.json");
 
 const old = fs.existsSync(manifestFile)
   ? readJson(manifestFile)
@@ -54,19 +52,15 @@ function sourceUnits() {
   const root = (...p) => path.join(KIT_ROOT, ...p);
   for (const e of fs.readdirSync(root("skills"), { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
-    for (const base of [agentsHome, kiroHome]) dir(root("skills", e.name), path.join(base, "skills", e.name));
+    dir(root("skills", e.name), path.join(agentsHome, "skills", e.name));
   }
   for (const f of fs.readdirSync(root("agents"))) file(root("agents", f), path.join(agentsHome, "agents", f));
   const overlays = denyUnlisted ? [readJson(root("permissions.json"))] : null;
   for (const name of agentNames()) {
     const out = overlays && renderAgent(name, { overlays, denyUnlisted });
-    const kiro = path.join(kiroHome, kiroAgentPath(name));
     const devin = path.join(devinHome, devinAgentPath(name));
-    if (out) units.push({ dest: kiro, content: out.kiro }, { dest: devin, content: out.devin });
-    else {
-      file(root("dist/kiro", kiroAgentPath(name)), kiro);
-      file(root("dist/devin", devinAgentPath(name)), devin);
-    }
+    if (out) units.push({ dest: devin, content: out });
+    else file(root("dist/devin", devinAgentPath(name)), devin);
   }
   if (!fromInstalled) {
     for (const f of ["VERSION", "permissions.json"]) file(root(f), path.join(kitHome, f));
@@ -102,15 +96,6 @@ function mkdirs(dir, created) {
 }
 const writeManifest = (m) => fs.writeFileSync(manifestFile, JSON.stringify(m, null, 2) + "\n");
 
-function kiroImport() {
-  let cfg = {};
-  if (fs.existsSync(devinConfig)) {
-    try { cfg = readJson(devinConfig); }
-    catch { die(`${devinConfig} is not plain JSON; add "read_config_from": {"kiro": false} by hand.`); }
-  }
-  return cfg;
-}
-
 // ---------------------------------------------------------------- check
 if (args.check) {
   if (!old.version) die("Not installed (no manifest).");
@@ -128,7 +113,6 @@ if (args.check) {
   if (!fromInstalled)
     for (const dest of Object.keys(old.files)) if (!wanted.has(dest)) drift.push(`stale: ${dest}`);
   if (old.version !== version()) drift.push(`version: installed ${old.version}, kit ${version()}`);
-  if (old.devinKiroImport && kiroImport().read_config_from?.kiro !== false) drift.push(`changed: ${devinConfig} (Kiro import)`);
   if (drift.length) die(drift.join("\n"));
   console.log(`Installed v${old.version} (${old.mode}) matches the kit.`);
   process.exit(0);
@@ -144,21 +128,8 @@ if (args.uninstall) {
     console.log(`remove: ${dest}`);
     if (args.apply) removeEntry(dest, r);
   }
-  if (old.devinKiroImport) {
-    console.log(`restore: Kiro import setting in ${devinConfig}`);
-    if (args.apply) {
-      const cfg = kiroImport();
-      const { previous } = old.devinKiroImport;
-      if (cfg.read_config_from?.kiro === false) {
-        if (previous === null) delete cfg.read_config_from.kiro;
-        else cfg.read_config_from.kiro = previous;
-        if (!Object.keys(cfg.read_config_from).length) delete cfg.read_config_from;
-        fs.writeFileSync(devinConfig, JSON.stringify(cfg, null, 2) + "\n");
-      }
-    }
-  }
   if (args.apply) {
-    if (Object.keys(kept).length) writeManifest({ ...old, files: kept, devinKiroImport: undefined });
+    if (Object.keys(kept).length) writeManifest({ ...old, files: kept });
     else fs.rmSync(manifestFile);
     pruneDirs(old.dirs);
     console.log("Uninstalled.");
@@ -201,20 +172,9 @@ for (const u of units) {
 }
 if (conflicts.length) die(["Nothing was changed. Conflicts:", ...new Set(conflicts)].join("\n"));
 
-let devinImport = old.devinKiroImport;
-let newConfig = null;
-if (args["disable-kiro-import"]) {
-  const cfg = kiroImport();
-  if (cfg.read_config_from?.kiro !== false) {
-    devinImport = { previous: cfg.read_config_from?.kiro ?? null };
-    newConfig = { ...cfg, read_config_from: { ...cfg.read_config_from, kiro: false } };
-  }
-}
-
 for (const [dest] of removals) console.log(`remove: ${dest}`);
 for (const u of writes) console.log(`${mode === "symlink" ? "link" : "write"}: ${u.dest}`);
 for (const [dest] of kept) console.log(`keep (modified, no longer part of the kit): ${dest}`);
-if (newConfig) console.log(`edit: ${devinConfig} (read_config_from.kiro = false)`);
 console.log(`${writes.length} to write, ${removals.length} to remove, v${version()} (${mode}).`);
 if (!args.apply) { console.log("Dry run. Add --apply to do it."); process.exit(0); }
 
@@ -225,7 +185,7 @@ pruneDirs(created);
 // Record progress even if a write fails, so uninstall can clean up.
 for (const u of units) if (!writes.includes(u)) files[u.dest] = wanted.get(u.dest);
 mkdirs(kitHome, created);
-const manifest = () => ({ version: version(), mode, denyUnlisted, files, dirs: [...created].filter((d) => lstat(d)), devinKiroImport: devinImport });
+const manifest = () => ({ version: version(), mode, denyUnlisted, files, dirs: [...created].filter((d) => lstat(d)) });
 try {
   for (const u of writes) {
     mkdirs(path.dirname(u.dest), created);
@@ -235,10 +195,6 @@ try {
     if (mode === "symlink") fs.symlinkSync(u.src, u.dest, u.dir ? (platform === "win32" ? "junction" : "dir") : "file");
     else fs.writeFileSync(u.dest, content(u));
     files[u.dest] = wanted.get(u.dest);
-  }
-  if (newConfig) {
-    mkdirs(devinHome, created);
-    fs.writeFileSync(devinConfig, JSON.stringify(newConfig, null, 2) + "\n");
   }
 } catch (e) {
   writeManifest(manifest());

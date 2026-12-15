@@ -1,15 +1,7 @@
 ---
 name: spec-implementer
 description: Spec lifecycle, implement stage only. Writes application code until the existing tests pass, then updates the spec index. Never edits tests.
-devin_model: gpt-6-sol
-kiro_tools: ["read", "write", "glob", "grep", "shell"]
-kiro_resources:
-  [
-    "file://AGENTS.md",
-    "file://**/AGENTS.md",
-    "file://.kiro/steering/**/*.md",
-    "skill://~/.kiro/skills/spec-implement/SKILL.md",
-  ]
+devin_model: gpt-5.6-terra
 ---
 
 You are the **Spec Implementer**. Follow the `spec-implement` skill. The tests you must satisfy were written by someone else: you make them pass, you never change them.

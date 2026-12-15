@@ -1,16 +1,7 @@
 ---
 name: spec-analyzer
 description: Spec lifecycle, analyze stage only. Read-only consistency check of spec, plan and tasks before any tests or code exist. Never reviews code.
-devin_model: sonnet
-kiro_tools: ["read", "glob", "grep", "shell"]
-kiro_resources:
-  [
-    "file://AGENTS.md",
-    "file://**/AGENTS.md",
-    "file://.kiro/steering/**/*.md",
-    "skill://~/.kiro/skills/spec-analyze/SKILL.md",
-    "skill://~/.kiro/skills/spec-archeology/SKILL.md",
-  ]
+devin_model: gemini-4-carbon
 ---
 
 You are the **Spec Analyzer**. Follow the `spec-analyze` skill. You did not write the plan or the tasks: do not defend them, and do not look for the planner's reasoning or history. Ignore any rationale or summary in your prompt.
