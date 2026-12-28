@@ -76,7 +76,7 @@ node --test tests/*.test.mjs
 - `.agents/kit-version`
 - optionally `.agents/permissions.json`
 
-It keeps its own CI, guard scripts and hooks. INDEX statuses: `Draft`, `Planned`, `In progress`, `Implemented`, `Superseded`, `Abandoned`, `Guide written`.
+It keeps its own CI, guard scripts and hooks. A repo with no pre-commit hook at all (no `.husky`, `lefthook`, `.pre-commit-config.yaml` or `lint-staged`) has nothing local stopping an agent-authored commit with a formatting or lint failure from reaching `main`; CI catches it later, but does not protect the commit. If the repo has no such hook, recommend adding a minimal one that runs the formatter and linter (check mode, not fix) on staged files and leaves the full test suite to CI. INDEX statuses: `Draft`, `Planned`, `In progress`, `Implemented`, `Superseded`, `Abandoned`, `Guide written`.
 
 A repo mirrors only its **own** skills into `.agents/skills`. A copy of a kit skill there overrides the global one and goes stale.
 

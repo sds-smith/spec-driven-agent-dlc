@@ -15,7 +15,7 @@ Output: a findings report. No file is created or changed. Work from the diff and
 2. Read the root `AGENTS.md` and the scoped `AGENTS.md` for each changed area: the invariants, and the `Review checks` and `Verification` sections. Run the `spec-archeology` skill for the affected areas.
 3. Take the change from `git diff <base>...HEAD`, plus any uncommitted changes.
 4. Run these checks:
-   - **Requirements:** every functional requirement has implementing code and a test; build the matrix requirement → code (file:line) → test (by `TT-nn` ID). Every acceptance scenario is covered.
+   - **Requirements:** every functional requirement has implementing code and a test; build the matrix requirement → code (file:line) → test (by `<nnn>-TT-nn` ID, not the bare `TT-nn` suffix, which other features reuse). Every acceptance scenario is covered.
    - **Plan adherence:** the changed files match the plan's Affected files, with no extra files and no planned file missing; dependency and lockfile changes match the plan's new dependencies; no unplanned refactor or feature.
    - **Tasks:** every task is checked, and a sample of checked tasks is actually done.
    - **Test integrity:** if a tests checkpoint was supplied, diff the test locations against it; any change is a Blocker unless the report explains it. There may be several `tests: <branch>` commits (amendments): the checkpoint is the latest; also read how test files changed between the first and latest, and treat a loosened assertion there as a Blocker. Look for skipped, disabled, loosened or deleted tests. If no checkpoint was supplied, say integrity could not be verified.

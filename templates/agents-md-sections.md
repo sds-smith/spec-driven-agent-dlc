@@ -1,6 +1,6 @@
 ## Commands
 
-TODO: run, test, lint, format and build commands, copied from the Makefile, package.json and CI.
+TODO: point to where run, test, lint, format and build commands live (the Makefile, each `package.json`'s scripts, CI config), rather than copying them here. A copy drifts from the source the first time either one changes, and a scoped `AGENTS.md` repeating the root's copy drifts twice. Only inline a command here if it does not already exist anywhere a pointer could name it (a flag combination, a memory cap, an env var).
 
 ## Discovery prompts
 

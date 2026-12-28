@@ -11,7 +11,7 @@ Output: application code, checked-off tasks in `tasks.md`, and the INDEX row for
 
 ## Steps
 
-1. Read the branch with `git branch --show-current`; it must match `^\d{3}-[a-z0-9-]+$`. Read `spec.md`, `plan.md`, `tasks.md` and `contracts/` under `specs/<branch>/`. Stop if any is missing, a clarification marker remains, or a test target has no test (search for its `TT-nn` ID).
+1. Read the branch with `git branch --show-current`; it must match `^\d{3}-[a-z0-9-]+$`. Read `spec.md`, `plan.md`, `tasks.md` and `contracts/` under `specs/<branch>/`. Stop if any is missing, a clarification marker remains, or a test target has no test (search for its full `<nnn>-TT-nn` ID).
 2. Read the `Verification` section of the root `AGENTS.md`, and of the scoped `AGENTS.md` for each affected area, and the rules in those files.
 3. Run the new tests and the relevant existing tests. The new tests should fail for the reasons the tests stage reported; if the baseline differs, stop and report it.
 4. Work through the tasks in order, respecting dependencies; tasks marked parallel may run in any order. For each task:

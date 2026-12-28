@@ -100,6 +100,12 @@ test("the guards from past runs stay in the skills", () => {
   has("skills/spec-specify/SKILL.md", /exempt `specs\/`/);
   has("skills/spec-tests/SKILL.md", /max-old-space-size/);
   has("agents/_protocol.md", /memory cap and timeout/);
+  has("skills/spec-orchestrate/SKILL.md", /Tests are not yours to edit/);
+  has("skills/spec-orchestrate/SKILL.md", /Verification is the stage's job, not yours/);
+  has("skills/spec-tests/SKILL.md", /run the formatter and linter/);
+  has("skills/spec-tests/SKILL.md", /exact: true/);
+  has("skills/spec-plan/references/tasks-template.md", /<nnn>-TT-01/);
+  has("templates/agents-md-sections.md", /rather than copying them here/);
 });
 
 test("skills and agents name nothing repo-specific", () => {
