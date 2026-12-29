@@ -2,24 +2,24 @@
 
 A spec-driven lifecycle for Devin Desktop: eleven skills (ten lifecycle stages and `spec-init`), seven agents, and the scripts to install and bootstrap them. Skills and agents name nothing repo-specific; repo rules live in `AGENTS.md`.
 
-Requires Node 22+ (20 also works). No dependencies. Git stays yours: nothing here stages, commits or pushes, except that a consuming repo's `start-feature.mjs` creates the feature branch.
+Requires Node 22+ (20 also works). No dependencies. Git stays in human hands: nothing here stages, commits or pushes, except that a consuming repo's `start-feature.mjs` creates the feature branch.
 
 Two separate steps:
 
-| | **Install** | **Bootstrap** (`spec-init`) |
-|---|---|---|
-| Runs | once per machine, and after each release | once per project |
-| Writes to | your home directory | the repository |
+|           | **Install**                              | **Bootstrap** (`spec-init`) |
+| --------- | ---------------------------------------- | --------------------------- |
+| Runs      | once per machine, and after each release | once per project            |
+| Writes to | your home directory                      | the repository              |
 
 ## Layout
 
-| Path | Contents |
-|---|---|
-| `skills/`, `agents/` | canonical sources |
-| `permissions.json` | generic permission rules |
-| `dist/` | generated agents, committed |
-| `templates/` | files bootstrap gives a repo |
-| `scripts/` | `install`, `sync`, `bootstrap`, `check-agents` |
+| Path                 | Contents                                       |
+| -------------------- | ---------------------------------------------- |
+| `skills/`, `agents/` | canonical sources                              |
+| `permissions.json`   | generic permission rules                       |
+| `dist/`              | generated agents, committed                    |
+| `templates/`         | files bootstrap gives a repo                   |
+| `scripts/`           | `install`, `sync`, `bootstrap`, `check-agents` |
 
 ## Install
 
@@ -30,11 +30,11 @@ node scripts/install.mjs --check         # exit 1 on any drift
 node scripts/install.mjs --uninstall     # dry run; add --apply
 ```
 
-| Flag | Effect |
-|---|---|
+| Flag                                | Effect                                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `--mode copy` (default) / `symlink` | symlinks pick up edits at once and break if the repo moves. On Windows, file symlinks need Developer Mode. |
-| `--deny-unlisted` | adds a catch-all deny to agents that have an allow list (see Permissions) |
-| `--force` | replaces or removes installed files you have edited |
+| `--deny-unlisted`                   | adds a catch-all deny to agents that have an allow list (see Permissions)                                  |
+| `--force`                           | replaces or removes installed files you have edited                                                        |
 
 Targets: `~/.agents/{skills,agents,kit}` and `~/.config/devin/agents` (Windows: `%APPDATA%\devin\agents`). `~/.agents/kit/manifest.json` records what was installed. Update and uninstall act only on those files, and install never overwrites a file it did not put there.
 
@@ -87,7 +87,10 @@ Global agents deny git writes, secret reads and starting subagents; the analyzer
 ### Project overrides (opt-in)
 
 ```json
-{ "overrides": true, "spec-implementer": { "write": ["src/**"], "shell": ["make check"] } }
+{
+  "overrides": true,
+  "spec-implementer": { "write": ["src/**"], "shell": ["make check"] }
+}
 ```
 
 `node scripts/sync.mjs --project <repo>` writes complete agent files to `.devin/agents/` for the listed agents (all seven if `"*"` has a deny). `--check` fails on edited, missing, outdated or stale files and on a `kit-version` mismatch. Rules only add: an override cannot lift a generic deny.
