@@ -1,4 +1,4 @@
-# spec-driven-agent-dlc-devin
+# spec-driven-agent-dlc
 
 A spec-driven lifecycle for Devin Desktop: eleven skills (ten lifecycle stages and `spec-init`), seven agents, and the scripts to install and bootstrap them. Skills and agents name nothing repo-specific; repo rules live in `AGENTS.md`.
 
@@ -45,10 +45,10 @@ Then turn on **Subagents (Preview)** in Devin Desktop and run [the checklist](do
 Agents see the home directory of wherever they run. If that is a container, install inside it: mount the kit read-only and run the installer after creation. In `devcontainer.json`, add the mount to `mounts`, and turn an existing `postCreateCommand` string into an object so both commands run:
 
 ```json
-"mounts": ["source=/path/on/docker/host/spec-driven-agent-dlc-devin,target=/opt/spec-driven-agent-dlc-devin,type=bind,readonly"],
+"mounts": ["source=/path/on/docker/host/spec-driven-agent-dlc,target=/opt/spec-driven-agent-dlc,type=bind,readonly"],
 "postCreateCommand": {
   "project": "<your existing command>",
-  "devin-kit": "bash -c '. \"$HOME/.nvm/nvm.sh\" && node /opt/spec-driven-agent-dlc-devin/scripts/install.mjs --apply'"
+  "devin-kit": "bash -c '. \"$HOME/.nvm/nvm.sh\" && node /opt/spec-driven-agent-dlc/scripts/install.mjs --apply'"
 }
 ```
 
