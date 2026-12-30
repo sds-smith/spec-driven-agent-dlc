@@ -11,6 +11,7 @@ Input: the feature description, which is `$ARGUMENTS` if present, otherwise the 
 
 - If `git branch --show-current` matches `^\d{3}-[a-z0-9-]+$`, a feature is in progress. Do not start another: ask whether to resume it with the `spec-orchestrate` skill, and stop.
 - If the request is a bug, say so and ask whether it needs a spec. If the user says no, stop.
+- Run `node ~/.agents/kit/scripts/test-runner.mjs <repo root>` (Windows: `%USERPROFILE%\.agents\kit\scripts\test-runner.mjs`). Exit 2 means a runner is missing. Ignore it if `Test conventions` names a test command that works here, or the warning concerns only areas this request does not touch. Otherwise show the warning and ask the user to choose: set the runner up first (recommended; stop here), or continue and have the plan include it. If they continue, add to the brief's `Constraints`: "No test runner installed; the plan must add <recommended runner> before the tests stage."
 - If the request is one vague sentence, open with two or three framing questions (who is it for, what should be different afterwards).
 
 ## Steps

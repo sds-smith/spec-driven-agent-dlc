@@ -6,6 +6,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { KIT_ROOT, walk, posix, version } from "./lib.mjs";
+import { testRunnerWarning } from "./test-runner.mjs";
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
@@ -71,6 +72,8 @@ if (pinned && pinned !== version()) {
 
 for (const [verb, rel] of plan) console.log(`${verb}: ${rel}`);
 notes.forEach((n) => console.log(`note: ${n}`));
+const warning = testRunnerWarning(repo);
+if (warning) console.log(warning);
 if (!plan.length) console.log("Nothing to do.");
 else if (!args.apply) console.log("Dry run. Add --apply to do it.");
 else {

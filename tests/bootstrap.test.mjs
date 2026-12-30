@@ -24,6 +24,19 @@ test("dry run writes nothing", (t) => {
   assert.deepEqual(fs.readdirSync(repo), [".git"]);
 });
 
+test("warns about a missing test runner, ignoring the kit's own test", (t) => {
+  const { repo, commit, run } = setup(t);
+  write(path.join(repo, "package.json"), "{}");
+  commit();
+  assert.match(run().stdout, /WARNING: no automated test runner[\s\S]*node:test/);
+  run("--apply");
+  commit();
+  assert.match(run().stdout, /WARNING: no automated test runner/);
+  write(path.join(repo, "package.json"), '{"scripts":{"test":"node --test"}}');
+  commit();
+  assert.doesNotMatch(run().stdout, /WARNING/);
+});
+
 test("scaffolds a repo that passes its own checks, and is idempotent", (t) => {
   const { repo, commit, run } = setup(t);
   assert.equal(run("--apply").status, 0);

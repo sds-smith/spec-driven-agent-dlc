@@ -19,7 +19,7 @@ Two separate steps:
 | `permissions.json`   | generic permission rules                       |
 | `dist/`              | generated agents, committed                    |
 | `templates/`         | files bootstrap gives a repo                   |
-| `scripts/`           | `install`, `sync`, `bootstrap`, `check-agents` |
+| `scripts/`           | `install`, `sync`, `bootstrap`, `check-agents`, `test-runner` |
 
 ## Install
 
@@ -67,6 +67,14 @@ node --test tests/*.test.mjs
 ```
 
 ## What a consuming repo provides
+
+An automated test runner is required by the tests stage. `spec-init` warns when a stack has none and recommends one; `spec-discovery` checks again before creating a feature branch. To check by hand (exit 2 if one is missing):
+
+```sh
+node ~/.agents/kit/scripts/test-runner.mjs <repo>
+```
+
+The check reads manifests only: it does not prove the runner is installed or works, and it treats same-stack packages in a monorepo as one. The kit never installs a runner.
 
 `spec-init` creates these:
 
